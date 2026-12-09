@@ -1,45 +1,70 @@
 # Validation record
 
-Local test project: `drstack20261209`, using only synthetic data, dedicated volumes, and loopback ports `18080` and `18192`. No Nextcloud runtime, production service, real assembly data, paid AI provider, or load test was used.
+Validation projects: `drstandalone20261209` and `drfull20261209`, using synthetic data, dedicated networks/volumes and loopback ports `18080`, `18081` and `18193`. No production service, real assembly data, paid AI provider, Nextcloud runtime or load test was used. Containers were stopped after testing; synthetic volumes and backups were preserved.
 
-## Passed
+## Standalone configuration and startup
 
-- `docker compose config` with the canonical Compose file and private test environment.
-- Remote immutable source builds for Citizens, Polis server and Polis file-server. Public math/PostgreSQL images tagged `1.5.0` were pulled successfully.
-- Clean startup and health checks for Citizens, Polis server, file-server, PostgreSQL and Nginx. Math runs without a defined health check.
-- Citizens administrator creation and login; Polis administrator creation through the loopback admin port; bridge API-key creation.
-- Cross-service secret check: Citizens does not receive PostgreSQL/math passwords and Polis server does not receive `APP_SECRET`.
-- Public Polis sign-up and `/api/v3/prune` return HTTP 403. `PRUNE_ENABLED=false` is forced.
-- Synthetic Citizens audio: join, consent notice, recorder start, SHA-256-checked WebM chunk upload, completion, audio assembly, report progress and session ZIP export. Audio size was 10,407 bytes. Transcription was not configured and no external provider was called.
-- Polis conversation creation through the Citizens import API, two seed statements, a participant-submitted statement, 17 recorded votes in the retained test conversation, and computed results with two opinion groups.
-- Direct Polis `/api/v3/citizens/results/<id>` returns HTTP 200 with `calculation.status=ready`.
-- Full-stack restart preserved accounts, assemblies, audio bytes, conversations, votes and opinion groups.
-- Backup/restore round trip passed using `backups/democracyroutes-20261209T062344Z`: checksum verification, consistent SQLite snapshot, PostgreSQL dump/restore and file restoration. Post-backup marker assemblies/conversations disappeared after restore; original accounts, audio, votes and groups returned.
-- Website production build: 56 static pages, five installation-page languages, canonical URLs and sitemap.
-- Browser checks with Chromium/Playwright: full-YAML copy, command copy, downloads matching canonical bytes, keyboard access, YAML expansion, mobile width 390 px, reduced motion, no-JavaScript content, and no browser console errors.
-- Temporary production Nginx checks: all five legacy multilingual URLs return 301, `/install/` returns 200, security headers are present, and downloadable Compose/env bytes match the canonical files.
+Passed:
 
-## Deployment issues found and corrected during validation
+- `docker compose --env-file .env.example -f compose.yml config` and private-environment validation.
+- The default project contains exactly `citizens` and `proxy`, and only the `citizens_data` volume. Its rendered configuration contains no Polis service, variable, network or volume.
+- Local source build of Democracy Routes commit `580a77810e8094c2bb1c0a444289aca80c556146`; clean startup and healthy Citizens/Nginx containers.
+- `bin/create-citizens-admin.sh` and browser sign-in with a synthetic administrator.
+- Actual unified browser flow: standalone homepage, one-discussion/one-table creation, five-table/two-discussion creation, invitation handoff and no Polis action while unconfigured. Desktop/mobile screenshots and a 390 px overflow check passed with no post-login browser errors.
+- Restart preserved the administrator, assemblies, audio and transcript.
 
-- The math image resolves Maven dependencies at first startup. Its network was changed from internal-only to edge + internal backend, while PostgreSQL stayed internal-only.
-- Nginx now resolves application container addresses at runtime, avoiding stale upstream IPs after container recreation.
-- File-server health check uses `/index.html`; `/` intentionally returns 404.
-- Polis `DOMAIN_OVERRIDE` uses the hostname without a port, fixing invalid local cookie domains.
-- `MATH_ENV=prod` is explicitly set on both API and math services, aligning result reads and writes.
-- Shared `.env` was removed from application containers; required variables are explicitly allow-listed to avoid cross-service secret exposure.
+## Standalone audio, mock transcription, report and export
 
-## Confirmed application blocker (not modified)
+Passed using `standalone2-audio-smoke.py` and a local synthetic Whisper-compatible HTTP container:
 
-Citizens rejects real ready Polis results as `Polis returned an invalid results payload`. Polis returns `p_test` values greater than 1, including `2`, `2.449489742783178`, and `1.6666666666666667`. Citizens `_Representative.p_test` and `_ConsensusEntry.p_test` currently require values `<= 1`. Exact Pydantic validation errors were reproduced against the container's `ResultsPayload`. Direct Polis voting, math and result retrieval pass, but the Citizens ready-snapshot refresh remains blocked. Changing this application contract requires separate approval.
+- Public join, consent notice and recorder start.
+- SHA-256-checked WebM chunk upload, status retrieval and an idempotent duplicate upload of the same chunk.
+- Completion with no missing chunks; 10,407 audio bytes assembled.
+- Mock transcription returned and stored `Synthetic discussion about better public transport.` No external provider was called.
+- Report progress reached one completed table; session ZIP export contained the manifest, audio and transcript.
 
-## Resource sample
+Evidence is in `standalone2-audio-state.json`. `standalone2-persistence.py` verified these records after restart and restore.
 
-During the synthetic voting/math scenario, `docker stats --no-stream` reported approximately: Citizens 248 MiB, Polis server 91 MiB, math 578 MiB, PostgreSQL 46 MiB, file-server 30 MiB and Nginx 13 MiB: about 1.0 GiB total. This is a single sample, not a startup peak, load-test result or published hardware requirement. See `standalone-resources-active.txt` in the local evidence directory.
+## Standalone backup and restore
 
-## Still pending or not tested
+Passed with `backups/democracyroutes-20261209T153200Z`:
 
-- Fresh Debian 13 and Ubuntu 24.04 VPS acceptance, physical Android/iOS recording, external HTTPS/certificate validation, extended sessions and load testing.
-- Public application images were unavailable at the checked tags. The bundle remains an experimental source build and `public_distribution_ready` remains false.
-- Citizens transcription/analysis with a mock provider was not configured; audio assembly and report/export were tested without external AI.
-- Nextcloud commands were checked against the existing documentation only and were not executed on the X13.
+- Consistent SQLite snapshot, integrity and checksum verification, Citizens files, Compose provenance and environment backup.
+- No `polis.dump` was required or produced.
+- A post-backup marker assembly was created and disappeared after restore; the original account, assembly, audio bytes and mock transcript returned.
+
+A deployment-script issue was found and corrected: `bin/migrate.sh` previously required `polis-postgres` even for standalone. It now runs Polis initialization only when configured; Citizens migrations remain an application-startup responsibility.
+
+## Optional full-stack regression
+
+Passed using `compose.yml` + `compose.polis.yml`:
+
+- Compose validation and clean startup of Citizens, Polis server, file-server, math, PostgreSQL and Nginx. Math has no defined health check; all services with checks became healthy.
+- Citizens administrator, Polis organizer and loopback-only API-key creation.
+- Citizens assembly and Polis conversation creation through the statement-import API.
+- Restart preserved both records.
+- Full backup `backups-full/democracyroutes-20261209T154137Z` included a PostgreSQL dump and `compose.polis.yml`; checksum, database/file restoration and marker-removal checks passed for both applications. The backup is preserved outside the repository in the local `fullstack-backups` evidence directory.
+- Public Polis sign-up and purge restrictions remain in the separate Nginx server block; PostgreSQL remains on an internal-only network.
+
+The Polis wrapper now tolerates non-interactive shells when hiding the password, and all administration scripts honor `COMPOSE_ENV_FILES` where they read environment values.
+
+Voting/math and Citizens result-snapshot ingestion were not repeated in this override regression. They were previously validated for the experimental full stack, except for the separately approved `p_test` correction, which is developed in its own Citizens branch and is not silently included here.
+
+## Resource samples
+
+One post-restore `docker stats --no-stream` sample:
+
+- Standalone Citizens + Nginx: approximately 146 MiB, excluding the 12 MiB synthetic STT mock.
+- Full stack: approximately 820 MiB across Citizens, Nginx, Polis server, math, file-server and PostgreSQL.
+- Host reported approximately 9.2 GiB available RAM. Swap was already significantly used by unrelated host workloads.
+
+These are single samples, not startup peaks, benchmarks or published requirements. Exact output is in `implementation-resources.txt`.
+
+## Distribution limitations and release blockers
+
+- The new UX commit was built from a local source path. It has not been pushed, independently reviewed or published as a public image. The default source reference is therefore not yet a verified public installation input.
+- `public_distribution_ready` remains false. No public image, release, quick installer or production readiness is claimed.
+- Fresh Debian 13 and Ubuntu 24.04 VPS acceptance, external HTTPS/certificate validation, physical Android/iOS recording, extended sessions and load testing remain pending.
 - The external host-Nginx HTTPS example is provided but not acceptance-tested.
+- Nextcloud commands remain documentation-verified only and were not executed on the X13.
+- Final browser/build checks for the updated installation page are recorded separately with the website work.

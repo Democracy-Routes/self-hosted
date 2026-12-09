@@ -1,14 +1,17 @@
 {
-  "bundle_version": "0.1.0-dev.1",
+  "bundle_version": "0.2.0-dev.1",
   "status": "experimental-source-build",
   "public_distribution_ready": false,
+  "default_deployment": "standalone",
   "citizens": {
     "application_version": "0.9.0-alpha.1",
-    "source_commit": "68ee36bf45ce976602cde4b1258d17ebef8e489f",
-    "image": "local/democracyroutes-citizens:0.9.0-alpha.1.dr.68ee36b",
+    "source_commit": "580a77810e8094c2bb1c0a444289aca80c556146",
+    "image": "local/democracyroutes-citizens:0.9.0-alpha.1.dr.580a778",
     "public_release_image": null
   },
   "polis": {
+    "required": false,
+    "override": "compose.polis.yml",
     "base_version": "PolisOrbis 1.5.0 with Democracy Routes integrations",
     "source_commit": "b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00",
     "server_image": "local/democracyroutes-polis-server:1.5.0-dr2.b9d34ae",
@@ -18,10 +21,12 @@
     "public_release_application_images": null
   },
   "validation": {
-    "compose_config": true,
-    "local_startup": true,
-    "local_user_journeys": "partial: audio and direct Polis results passed; Citizens ready-snapshot validation blocked by p_test contract mismatch",
-    "backup_restore": true,
+    "standalone_compose_config": true,
+    "optional_full_stack_compose_config": true,
+    "standalone_startup": true,
+    "standalone_user_journeys": "local browser creation, synthetic audio, idempotent upload, mock transcription, report and export passed",
+    "standalone_backup_restore": true,
+    "optional_full_stack_regression": "local startup, persistence and backup/restore passed; voting/math not repeated",
     "fresh_vps": false,
     "nextcloud_runtime": "documentation-only-not-tested-by-policy"
   }

@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+env_file=${COMPOSE_ENV_FILES:-.env}
+export COMPOSE_ENV_FILES="$env_file"
 email=${1:-}
 if [ -z "$email" ]; then printf 'Email of the Polis account: '; read -r email; fi
 dummy="$(printf '%s' "$email" | tr -d '[:space:]' | tr 'A-Z' 'a-z' | md5sum | cut -d' ' -f1)@dummy.net"

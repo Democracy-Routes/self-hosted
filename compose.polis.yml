@@ -1,0 +1,159 @@
+services:
+  polis-postgres:
+    image: ${POLIS_POSTGRES_IMAGE:-registry.gitlab.com/copernicani/polisorbis/codebase/postgres:1.5.0}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-polis}
+      POSTGRES_USER: ${POSTGRES_USER:-polis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env when Polis is enabled}
+    volumes:
+      - polis_postgres:/var/lib/postgresql
+      - ./init/polis/001_is_listed.sql:/docker-entrypoint-initdb.d/99-democracyroutes.sql:ro
+    networks:
+      - polis-backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+    memswap_limit: 256m
+    restart: unless-stopped
+
+  polis-file-server:
+    image: ${POLIS_FILE_SERVER_IMAGE:-local/democracyroutes-polis-file-server:1.5.0-dr1.b9d34ae}
+    build:
+      context: ${POLIS_SOURCE:-https://github.com/Democracy-Routes/polisorbis.git#b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00}
+      dockerfile: file-server/Dockerfile
+      args:
+        NODE_ENV: production
+        GIT_HASH: b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00
+        EMBED_SERVICE_HOSTNAME: ${POLIS_EXTERNAL_HOST:?Set POLIS_EXTERNAL_HOST in .env when Polis is enabled}
+        SERVICE_URL: ${POLIS_PUBLIC_URL:?Set POLIS_PUBLIC_URL in .env when Polis is enabled}
+        ENABLE_TWITTER_WIDGETS: "false"
+        FB_APP_ID: ""
+        GA_TRACKING_ID: ""
+        P_HOME_NAME: ${P_HOME_NAME:-Democracy Routes}
+        P_HOME_URL: /home
+        P_LOGO_ICO_URL: /dr-logo.png
+        P_LOGO_URL: ${P_LOGO_URL:-https://democracyroutes.com}
+        P_TITLE: ${P_TITLE:-Polis}
+        P_CLAIM: ${P_CLAIM:-Agree, disagree, find common ground}
+        P_DESCRIPTION: ${P_DESCRIPTION:-Vote on short statements and see where people agree.}
+        P_DOC_URL: ${P_DOC_URL:-https://docs.democracyroutes.com}
+        P_REPO_URL: https://github.com/Democracy-Routes/polisorbis
+        P_TOS_URL: ${P_TOS_URL:-}
+        P_PRIVACY_POLICY_URL: ${P_PRIVACY_POLICY_URL:-}
+        P_OPENID_ENABLED: "false"
+        P_OPENID_PROVIDER_NAME: ""
+        P_OPENID_PROFILE_PAGE_URL: ""
+        P_ORBIS_RATING: "false"
+        P_OPERATOR_NAME: ${P_OPERATOR_NAME:?Set P_OPERATOR_NAME in .env when Polis is enabled}
+        P_OPERATOR_ADDRESS: ${P_OPERATOR_ADDRESS:-}
+        P_OPERATOR_EMAIL: ${P_OPERATOR_EMAIL:?Set P_OPERATOR_EMAIL in .env when Polis is enabled}
+        P_OPERATOR_DPO: ${P_OPERATOR_DPO:-}
+        P_HOSTING_COUNTRY: ${P_HOSTING_COUNTRY:-}
+        P_SUPERVISORY_AUTHORITY: ${P_SUPERVISORY_AUTHORITY:-}
+        P_RETENTION: ${P_RETENTION:-}
+        P_GOVERNING_LAW: ${P_GOVERNING_LAW:-}
+    environment:
+      PORT: 8080
+    networks:
+      - polis-backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/index.html || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 128m
+    memswap_limit: 128m
+    restart: unless-stopped
+
+  polis-math:
+    image: ${POLIS_MATH_IMAGE:-registry.gitlab.com/copernicani/polisorbis/codebase/math:1.5.0}
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-polis}:${POSTGRES_PASSWORD}@polis-postgres:5432/${POSTGRES_DB:-polis}
+      MATH_ENV: prod
+      WEBSERVER_USERNAME: ${WEBSERVER_USERNAME:-polis-math}
+      WEBSERVER_PASS: ${WEBSERVER_PASS:?Set WEBSERVER_PASS in .env when Polis is enabled}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+    depends_on:
+      polis-postgres:
+        condition: service_healthy
+    networks:
+      - edge
+      - polis-backend
+    mem_limit: 768m
+    memswap_limit: 768m
+    restart: unless-stopped
+
+  polis-server:
+    image: ${POLIS_SERVER_IMAGE:-local/democracyroutes-polis-server:1.5.0-dr2.b9d34ae}
+    build:
+      context: ${POLIS_SERVER_SOURCE:-https://github.com/Democracy-Routes/polisorbis.git#b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00:server}
+      dockerfile: Dockerfile
+      target: prod
+      args:
+        NODE_ENV: production
+    environment:
+      API_SERVER_PORT: 5000
+      API_PROD_HOSTNAME: ${POLIS_EXTERNAL_HOST}
+      DOMAIN_OVERRIDE: ${POLIS_HOST}
+      EMBED_SERVICE_HOSTNAME: ${POLIS_EXTERNAL_HOST}
+      DEV_MODE: "false"
+      MATH_ENV: prod
+      STATIC_FILES_HOST: polis-file-server
+      STATIC_FILES_PORT: 8080
+      STATIC_FILES_ADMIN_PORT: 8080
+      STATIC_FILES_PARTICIPATION_PORT: 8080
+      POSTGRES_HOST: polis-postgres:5432
+      POSTGRES_PORT: 5432
+      DATABASE_URL: postgres://${POSTGRES_USER:-polis}:${POSTGRES_PASSWORD}@polis-postgres:5432/${POSTGRES_DB:-polis}
+      WEBSERVER_USERNAME: ${WEBSERVER_USERNAME:-polis-math}
+      WEBSERVER_PASS: ${WEBSERVER_PASS}
+      PRUNE_ENABLED: "false"
+      EMAIL_TRANSPORT_TYPES: ""
+      SHOULD_USE_TRANSLATION_API: "false"
+      ENABLE_TWITTER_WIDGETS: "false"
+      P_OPENID_ENABLED: "false"
+      AI_PROVIDER_BASE_URL: ${AI_PROVIDER_BASE_URL:-}
+      AI_PROVIDER_API_KEY: ${AI_PROVIDER_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+    ports:
+      - "${POLIS_ADMIN_BIND:-127.0.0.1}:${POLIS_ADMIN_PORT:-18192}:5000"
+    depends_on:
+      polis-postgres:
+        condition: service_healthy
+      polis-file-server:
+        condition: service_started
+      polis-math:
+        condition: service_started
+    networks:
+      - edge
+      - polis-backend
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5000/api/v3/testConnection >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    mem_limit: 512m
+    memswap_limit: 512m
+    restart: unless-stopped
+
+  proxy:
+    environment:
+      POLIS_HOST: ${POLIS_HOST:?Set POLIS_HOST in .env when Polis is enabled}
+      NGINX_ENVSUBST_FILTER: "^(CITIZENS_HOST|POLIS_HOST)$$"
+    volumes:
+      - ./proxy/polis.conf.template:/etc/nginx/templates/polis.conf.template:ro
+    depends_on:
+      polis-server:
+        condition: service_healthy
+
+networks:
+  polis-backend:
+    internal: true
+
+volumes:
+  polis_postgres:
