@@ -71,7 +71,7 @@ These are single samples, not startup peaks, benchmarks or published requirement
 
 ## Public Alpha candidate — 2026-12-17
 
-Candidate application commit: `70c8bd42ffd016287c196e44ada6e9a429af1615`. This is a local, independently reviewable stabilization branch, not a published release.
+Candidate application commit: `1a45679f05e67c5e32f417a5ccff9256b8c8501b`. This is a local, independently reviewable stabilization branch, not a published release. The runtime was exercised at the preceding `70c8bd4`; `1a45679` changed documentation/comments only, and its image was also built successfully.
 
 Passed on an isolated Compose project (`dr-alpha-70c8bd4`, loopback port `18083`, dedicated subnet/volume):
 

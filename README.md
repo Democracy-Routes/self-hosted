@@ -4,7 +4,7 @@ This bundle installs Democracy Routes (the Citizens application) with Nginx. Pol
 
 ## Components
 
-- Democracy Routes `0.9.0-alpha.1`, standalone UX source at commit `70c8bd42ffd016287c196e44ada6e9a429af1615`.
+- Democracy Routes `0.9.0-alpha.1`, standalone UX source at commit `1a45679f05e67c5e32f417a5ccff9256b8c8501b`.
 - Nginx `1.27-alpine` and one persistent Citizens volume.
 - Optional `compose.polis.yml`: Democracy Routes Polis based on PolisOrbis `1.5.0` at commit `b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00`, with its server, math, file-server and PostgreSQL services.
 
