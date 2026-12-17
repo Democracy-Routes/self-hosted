@@ -52,7 +52,7 @@ Clone the canonical distribution and select the immutable release:
 
 ```sh
 git clone https://github.com/Democracy-Routes/self-hosted.git .
-git checkout v0.3.0-alpha.1
+git checkout v0.3.0-alpha.2
 ```
 
 Create the private configuration and generate an application secret:

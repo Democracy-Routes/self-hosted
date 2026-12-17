@@ -17,8 +17,11 @@ Release preparation checks:
   proof.
 - The distribution ZIP excludes `.git`, private environments and backup data.
 
-Public anonymous image pull, public tagged-clone installation and website
-publication remain pending at this point. Fresh-VPS, public HTTPS, physical-device,
+Public anonymous manifest and image pull, public tagged-clone installation,
+administrator onboarding, restart persistence and clean shutdown passed with an
+empty Docker credential configuration. The pulled manifest is
+`sha256:476c1205ce464de4246ce709263cc5544e6c09b99007284884aabd93822caf73`.
+Website publication follows these checks. Fresh-VPS, public HTTPS, physical-device,
 independent-review and full backup/restore acceptance remain outstanding.
 
 
