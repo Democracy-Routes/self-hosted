@@ -1,12 +1,12 @@
 {
-  "bundle_version": "0.2.0-dev.1",
+  "bundle_version": "0.3.0-dev.1",
   "status": "experimental-source-build",
   "public_distribution_ready": false,
   "default_deployment": "standalone",
   "citizens": {
     "application_version": "0.9.0-alpha.1",
-    "source_commit": "580a77810e8094c2bb1c0a444289aca80c556146",
-    "image": "local/democracyroutes-citizens:0.9.0-alpha.1.dr.580a778",
+    "source_commit": "70c8bd42ffd016287c196e44ada6e9a429af1615",
+    "image": "local/democracyroutes-citizens:0.9.0-alpha.1.dr.70c8bd4",
     "public_release_image": null
   },
   "polis": {
@@ -24,8 +24,8 @@
     "standalone_compose_config": true,
     "optional_full_stack_compose_config": true,
     "standalone_startup": true,
-    "standalone_user_journeys": "local browser creation, synthetic audio, idempotent upload, mock transcription, report and export passed",
-    "standalone_backup_restore": true,
+    "standalone_user_journeys": "2026-12-17 candidate 70c8bd4: isolated Compose startup, health, bootstrap admin login, synthetic assembly creation and restart persistence passed",
+    "standalone_backup_restore": false,
     "optional_full_stack_regression": "local startup, persistence and backup/restore passed; voting/math not repeated",
     "fresh_vps": false,
     "nextcloud_runtime": "documentation-only-not-tested-by-policy"

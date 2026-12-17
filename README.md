@@ -1,10 +1,10 @@
 # Democracy Routes standalone source-build preview
 
-This bundle installs Democracy Routes (the Citizens application) with Nginx. Polis is not required. Version `0.2.0-dev.1` builds the application from an immutable source commit and remains an experimental integration artifact, not a public release with published application images. Fresh-VPS acceptance testing is still required.
+This bundle installs Democracy Routes (the Citizens application) with Nginx. Polis is not required. Version `0.3.0-dev.1` builds the application from an immutable source commit and remains an experimental integration artifact, not a public release with published application images. Fresh-VPS acceptance testing is still required.
 
 ## Components
 
-- Democracy Routes `0.9.0-alpha.1`, standalone UX source at commit `580a77810e8094c2bb1c0a444289aca80c556146`.
+- Democracy Routes `0.9.0-alpha.1`, standalone UX source at commit `70c8bd42ffd016287c196e44ada6e9a429af1615`.
 - Nginx `1.27-alpine` and one persistent Citizens volume.
 - Optional `compose.polis.yml`: Democracy Routes Polis based on PolisOrbis `1.5.0` at commit `b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00`, with its server, math, file-server and PostgreSQL services.
 
@@ -37,7 +37,7 @@ If `172.31.254.0/24` conflicts with another Docker network, choose an unused `ED
 Validate and start:
 
 ```sh
-docker compose --env-file .env.example -f compose.yml config >/dev/null
+docker compose --env-file .env -f compose.yml config >/dev/null
 docker compose config
 docker compose up -d --build
 docker compose ps
@@ -59,6 +59,15 @@ sh bin/create-citizens-admin.sh
 
 Sign in, configure transcription and analysis providers, and create a synthetic test assembly before an actual event. Creating an organized assembly does not start recording automatically.
 
+## Recording during the Public Alpha
+
+- Use at least two independent phones per table. Add the second through the table's recorder QR flow; do not assume this protects against a shared server, storage, power or venue-network failure.
+- Keep each recorder page visible and the screen active. Disable auto-lock where the venue permits, charge the devices, and verify microphone permission and free storage before participants arrive.
+- Watch capture, connection and synchronization separately. A disconnected phone may still be recording locally; a connected phone is not necessarily capturing.
+- Keep an independent audio backup for important or irreplaceable events.
+- Before participants leave, check both devices and verify that recovered audio can be played. If the server is unreachable, use the recorder's recovery download: it creates a ZIP containing the original audio segments and a checksum/completeness manifest, not a falsely combined audio file.
+- Locked-screen and background recording are not guaranteed by mobile browsers. Test the exact Android/iOS devices and browser versions at the venue; physical-device acceptance remains outstanding.
+
 ## Optional external Polis integration
 
 Generate an API key on a compatible external Polis instance and enter its public HTTPS URL and key in **Settings → AI → Polis**. The ordinary discussion, recording, transcription, analysis and report workflows do not require Polis. Review statements in Citizens before exporting them. Agenda polls are activated manually; no poll is published during assembly creation.
@@ -74,7 +83,7 @@ COMPOSE_FILE=compose.yml:compose.polis.yml
 Uncomment and complete the Polis values in `.env.example`, including separate random hexadecimal values for `POSTGRES_PASSWORD` and `WEBSERVER_PASS`. Keep database passwords hexadecimal unless you URL-encode `DATABASE_URL` yourself. Then run:
 
 ```sh
-docker compose --env-file .env.example -f compose.yml -f compose.polis.yml config
+docker compose --env-file .env -f compose.yml -f compose.polis.yml config
 docker compose config
 docker compose up -d --build
 ```

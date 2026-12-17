@@ -68,3 +68,25 @@ These are single samples, not startup peaks, benchmarks or published requirement
 - The external host-Nginx HTTPS example is provided but not acceptance-tested.
 - Nextcloud commands remain documentation-verified only and were not executed on the X13.
 - Final browser/build checks for the updated installation page are recorded separately with the website work.
+
+## Public Alpha candidate — 2026-12-17
+
+Candidate application commit: `70c8bd42ffd016287c196e44ada6e9a429af1615`. This is a local, independently reviewable stabilization branch, not a published release.
+
+Passed on an isolated Compose project (`dr-alpha-70c8bd4`, loopback port `18083`, dedicated subnet/volume):
+
+- Local image build and healthy Citizens/Nginx startup using the canonical `compose.yml` with image overrides.
+- The service account can read but cannot write `/app`, `start.sh` or `healthcheck.sh`; `/data` is writable. The image refuses the formerly published `CHANGE_ME…` secret at startup.
+- Bootstrap administrator login and synthetic assembly creation through the real API.
+- Container restart followed by login and retrieval of the same assembly.
+- The default stack remains Citizens + Nginx only; Polis was not started.
+
+Application regression evidence is preserved in the independent-review directory under `alpha-stabilization/`: 681 frontend tests passed, type checking passed, and targeted real FastAPI/SQLite/FFmpeg suites passed for recording completion, recovery, deletion, two-device redundancy, consent, import, account recovery, publication and provider recipients.
+
+Not verified for this candidate:
+
+- A fresh public-VPS installation, external HTTPS, physical Android/iOS behavior, long-session capacity, power loss, browser storage eviction or real participant use.
+- Backup/restore was not rerun for this candidate because the disposable runtime lacked the literal private `.env` required by the scripts and the audit tool blocked creating credential files. This remains a release blocker until executed in an authorized disposable environment.
+- Published versioned images and a public deployment-bundle URL do not exist. The source commit is local until separately pushed and reviewed.
+
+`public_distribution_ready` remains `false`.

@@ -2,9 +2,9 @@ name: ${COMPOSE_PROJECT_NAME:-democracyroutes}
 
 services:
   citizens:
-    image: ${CITIZENS_IMAGE:-local/democracyroutes-citizens:0.9.0-alpha.1.dr.580a778}
+    image: ${CITIZENS_IMAGE:-local/democracyroutes-citizens:0.9.0-alpha.1.dr.70c8bd4}
     build:
-      context: ${CITIZENS_SOURCE:-https://github.com/Democracy-Routes/nextcloud-citizens.git#580a77810e8094c2bb1c0a444289aca80c556146}
+      context: ${CITIZENS_SOURCE:-https://github.com/Democracy-Routes/nextcloud-citizens.git#70c8bd42ffd016287c196e44ada6e9a429af1615}
     environment:
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
       APP_PERSISTENT_STORAGE: /data
