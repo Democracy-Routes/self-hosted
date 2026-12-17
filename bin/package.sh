@@ -14,7 +14,7 @@ output = Path(os.environ["OUTPUT"])
 prefix = f"democracyroutes-standalone-{os.environ['VERSION']}"
 with ZipFile(output, "w", ZIP_DEFLATED) as archive:
     for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.name == ".env" or "backups" in path.parts or "dist" in path.parts:
+        if not path.is_file() or path.name == ".env" or any(part in {".git", "backups", "dist", "node_modules"} for part in path.parts):
             continue
         archive.write(path, str(Path(prefix) / path.relative_to(root)))
 PY

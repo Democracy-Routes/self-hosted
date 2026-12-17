@@ -1,0 +1,5 @@
+services:
+  citizens:
+    image: ${CITIZENS_IMAGE:-local/democracyroutes-citizens:1.0.0-alpha.1}
+    build:
+      context: ${CITIZENS_SOURCE:-https://github.com/Democracy-Routes/citizens.git#v1.0.0-alpha.1}
