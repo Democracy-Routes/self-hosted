@@ -1,5 +1,27 @@
 # Validation record
 
+## Public Alpha distribution release — 2026-12-17
+
+Release preparation checks:
+
+- Deployment-only subtree history contains five commits and no website source.
+- Default Compose resolves exactly `citizens` and `proxy`, uses
+  `ghcr.io/democracy-routes/citizens:1.0.0-alpha.1` and contains no Citizens build.
+- `compose.source.yml` alone restores the developer source build. Shell syntax and
+  `version.json` validation passed. Gitleaks found no secrets in the five-commit
+  history or release worktree.
+- Disposable local Compose project `dr-alpha-local-249` used a synthetic secret,
+  unused subnet and persistent named volume. Startup, health, administrator
+  creation, real login, synthetic assembly creation, restart persistence and clean
+  shutdown passed. This used the locally built release image, not public-artifact
+  proof.
+- The distribution ZIP excludes `.git`, private environments and backup data.
+
+Public anonymous image pull, public tagged-clone installation and website
+publication remain pending at this point. Fresh-VPS, public HTTPS, physical-device,
+independent-review and full backup/restore acceptance remain outstanding.
+
+
 Validation projects: `drstandalone20261209` and `drfull20261209`, using synthetic data, dedicated networks/volumes and loopback ports `18080`, `18081` and `18193`. No production service, real assembly data, paid AI provider, Nextcloud runtime or load test was used. Containers were stopped after testing; synthetic volumes and backups were preserved.
 
 ## Standalone configuration and startup
