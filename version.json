@@ -7,7 +7,7 @@
   "citizens": {
     "application_version": "1.0.0-alpha.1",
     "stabilization_base_commit": "29c66db24010d21b91c475232f5d32c8cde6589d",
-    "release_commit": "5eaa0d1dfaafb023a088b5cc9fd5ca59aac55640",
+    "release_commit": "db7f3e4c0deb51bfcbf76cde8dc8f9cefb2108b2",
     "image": "ghcr.io/democracy-routes/citizens:1.0.0-alpha.1",
     "image_digest": null,
     "architecture": "linux/amd64"
