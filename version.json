@@ -1,15 +1,15 @@
 {
-  "bundle_version": "0.3.0-alpha.2",
+  "bundle_version": "0.3.0-alpha.3",
   "status": "experimental-public-alpha",
   "public_alpha_available": true,
   "public_distribution_ready": false,
   "default_deployment": "standalone",
   "citizens": {
-    "application_version": "1.0.0-alpha.1",
+    "application_version": "1.0.0-alpha.2",
     "stabilization_base_commit": "29c66db24010d21b91c475232f5d32c8cde6589d",
-    "release_commit": "db7f3e4c0deb51bfcbf76cde8dc8f9cefb2108b2",
-    "image": "ghcr.io/democracy-routes/citizens:1.0.0-alpha.1",
-    "image_digest": "sha256:476c1205ce464de4246ce709263cc5544e6c09b99007284884aabd93822caf73",
+    "release_commit": "2f08169e2f4bb159e1dbbf9dc8bc852ccb1068f6",
+    "image": "ghcr.io/democracy-routes/citizens:1.0.0-alpha.2",
+    "image_digest": "sha256:8fb1c6b787a68c4309f15226a276785b2386bbeed027f20f0089b08b5a5b036f",
     "architecture": "linux/amd64"
   },
   "polis": {
@@ -30,7 +30,7 @@
     "public_repository_clone": true,
     "standalone_startup": true,
     "standalone_onboarding": true,
-    "standalone_restart_persistence": true,
+    "standalone_restart_persistence": false,
     "standalone_clean_shutdown": true,
     "standalone_backup_restore": false,
     "optional_full_stack_regression": "not repeated for this distribution; the optional Polis source remains pinned to b9d34ae",

@@ -1,5 +1,29 @@
 # Validation record
 
+## Alpha 2 recovery distribution — 2026-12-18
+
+Release identity:
+
+- Application commit `2f08169e2f4bb159e1dbbf9dc8bc852ccb1068f6`, tag `v1.0.0-alpha.2`.
+- Distribution version `0.3.0-alpha.3`, image `ghcr.io/democracy-routes/citizens:1.0.0-alpha.2`.
+- Canonical CI run `50316491506` passed lint/tests, reproducible bundles, runtime startup and `info.xml` validation. Release run `50320167705` builds only AMD64 and does not move `latest`.
+
+Application verification:
+
+- Full standard suite: 1,500 Python tests and 682 frontend tests. Final focused verification: 80 relevant Python tests and 683 frontend tests.
+- Seven final-image Chromium/Firefox checks passed for reload, accidental closure, missing chunks and revoked-session recovery.
+- Interrupted provenance remains visible in organizer Files after local and server audio cleanup. Device-ID-only spoofing cannot rebind without valid original proof; completed recordings retain attribution.
+- Host FFmpeg 8 Opus warnings were isolated from Citizens: container FFmpeg 7.1.6 decoded all candidate artifacts cleanly; no media architecture changed.
+
+Distribution verification:
+
+- Anonymous manifest and image pull matched `sha256:8fb1c6b787a68c4309f15226a276785b2386bbeed027f20f0089b08b5a5b036f`; image labels identify commit `2f08169` and `linux/amd64`.
+- `docker compose config` passed with synthetic values. The default project contains only Citizens and Nginx; no Polis service was started.
+- Isolated project `dr-alpha2-release` used a dedicated network, volume and loopback port `18084`. Published-image startup and health passed, administrator login worked, and `TEST Alpha 2 distribution health` was created through the real API.
+- Clean shutdown completed. `standalone_restart_persistence` is not claimed for this release because restart persistence was not repeated.
+
+Outstanding: independent Codex review, physical Android/iOS testing, fresh-VPS/HTTPS acceptance and full backup/restore acceptance remain incomplete. `public_distribution_ready` remains false. The overnight reliability campaign was not repeated.
+
 ## Public Alpha distribution release — 2026-12-17
 
 Release preparation checks:

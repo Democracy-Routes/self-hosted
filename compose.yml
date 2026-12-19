@@ -2,7 +2,7 @@ name: ${COMPOSE_PROJECT_NAME:-democracyroutes}
 
 services:
   citizens:
-    image: ${CITIZENS_IMAGE:-ghcr.io/democracy-routes/citizens:1.0.0-alpha.1}
+    image: ${CITIZENS_IMAGE:-ghcr.io/democracy-routes/citizens:1.0.0-alpha.2}
     environment:
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
       APP_PERSISTENT_STORAGE: /data

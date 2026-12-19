@@ -1,6 +1,6 @@
 # Democracy Routes self-hosted
 
-Docker Compose distribution for **Citizens 1.0.0-alpha.1** and optional Democracy
+Docker Compose distribution for **Citizens 1.0.0-alpha.2** and optional Democracy
 Routes components. Citizens is a functioning open-source MVP in **Public Alpha**:
 use it for evaluation, experimentation, development and carefully supervised
 pilots, not as the only safeguard for critical recordings.
@@ -11,7 +11,7 @@ server. Citizens stores its data in a persistent volume.
 
 ## Components
 
-- Citizens `1.0.0-alpha.1` from [Democracy-Routes/citizens](https://github.com/Democracy-Routes/citizens).
+- Citizens `1.0.0-alpha.2` from [Democracy-Routes/citizens](https://github.com/Democracy-Routes/citizens).
 - Nginx `1.27-alpine` and the persistent `citizens_data` volume.
 - Optional `compose.polis.yml`: Democracy Routes Polis based on PolisOrbis `1.5.0`
   at commit `b9d34aec3dd4d553d44ccce5cfba7abd8a3dca00`.
@@ -52,7 +52,7 @@ Clone the canonical distribution and select the immutable release:
 
 ```sh
 git clone https://github.com/Democracy-Routes/self-hosted.git .
-git checkout v0.3.0-alpha.2
+git checkout v0.3.0-alpha.3
 ```
 
 Create the private configuration and generate an application secret:
